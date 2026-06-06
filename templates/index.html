@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Forge</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #ff6b35;
+    --accent2: #00d4aa;
+    --accent3: #7c6aff;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --error-col: #ff4466;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.2;
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%; left: -10%;
+    width: 45%; height: 45%;
+    background: radial-gradient(ellipse, rgba(124,106,255,0.07) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 20px 70px;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 32px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 22px rgba(255,107,53,0.28);
+  }
+  .logo h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+  .logo h1 span { color: var(--accent); }
+  .badge {
+    font-family: var(--mono); font-size: 0.68rem;
+    padding: 4px 11px;
+    border: 1px solid var(--accent3);
+    border-radius: 20px; color: var(--accent3);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Config panel ── */
+  .config {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .row3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  label {
+    font-size: 0.69rem; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  select, input[type="text"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.83rem;
+    padding: 10px 13px;
+    width: 100%;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  select:focus, input:focus { outline: none; border-color: var(--accent3); }
+  select option { background: var(--card); }
+
+  /* ── Buttons ── */
+  .btn {
+    font-family: var(--sans);
+    font-weight: 700; font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    padding: 10px 20px;
+    border-radius: 8px; border: none;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: inline-flex; align-items: center; gap: 7px;
+    white-space: nowrap;
+  }
+  .btn-orange {
+    background: linear-gradient(135deg, var(--accent), #e05518);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(255,107,53,0.28);
+    width: 100%; justify-content: center;
+    padding: 13px; font-size: 0.95rem;
+  }
+  .btn-orange:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,53,0.42); }
+  .btn-teal {
+    background: linear-gradient(135deg, var(--accent2), #009e7a);
+    color: #0a0a0f; font-weight: 800;
+    box-shadow: 0 4px 14px rgba(0,212,170,0.22);
+  }
+  .btn-teal:hover { transform: translateY(-1px); }
+  .btn-purple {
+    background: linear-gradient(135deg, var(--accent3), #5748c8);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(124,106,255,0.22);
+  }
+  .btn-purple:hover { transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent3); color: var(--accent3); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+  /* ── Progress bar ── */
+  .progress {
+    height: 3px; background: var(--border);
+    border-radius: 2px; margin-bottom: 18px;
+    overflow: hidden; display: none;
+  }
+  .progress.on { display: block; }
+  .progress-fill {
+    height: 100%; width: 72%;
+    background: linear-gradient(90deg, var(--accent3), var(--accent2));
+    animation: pulse 1.4s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.45} }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .card.show { display: block; animation: up 0.32s ease; }
+  @keyframes up { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .card-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .card-label { font-size: 0.69rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .chip {
+    font-family: var(--mono); font-size: 0.67rem;
+    padding: 3px 10px; border-radius: 20px; font-weight: 700;
+  }
+  .chip-g { background: rgba(0,212,170,0.12); color: var(--accent2); border: 1px solid rgba(0,212,170,0.28); }
+  .chip-y { background: rgba(255,193,7,0.12);  color: #ffc107;         border: 1px solid rgba(255,193,7,0.28); }
+  .chip-r { background: rgba(255,68,102,0.12); color: var(--error-col); border: 1px solid rgba(255,68,102,0.28); }
+  .attempt { font-family: var(--mono); font-size: 0.67rem; color: var(--muted); }
+
+  .problem-body {
+    padding: 22px;
+    font-size: 0.93rem; line-height: 1.82;
+    white-space: pre-wrap;
+  }
+
+  /* ── Editor ── */
+  .editor-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28c840; }
+  .editor-lang { font-family: var(--mono); font-size: 0.77rem; color: var(--accent2); }
+
+  #code {
+    width: 100%; min-height: 260px;
+    background: #0c0c13;
+    color: #dde0f5;
+    font-family: var(--mono); font-size: 0.87rem; line-height: 1.72;
+    padding: 18px 20px;
+    border: none; resize: vertical; outline: none;
+    tab-size: 2;
+  }
+  #code::placeholder { color: #2e2e46; }
+
+  .editor-actions {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    padding: 13px 18px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Feedback ── */
+  .feedback { border-radius: 16px; overflow: hidden; margin-bottom: 20px; display: none; border: 1px solid; }
+  .feedback.show { display: block; animation: up 0.32s ease; }
+  .fb-err  { border-color: rgba(255,68,102,0.35);  background: rgba(255,68,102,0.04); }
+  .fb-ok   { border-color: rgba(0,212,170,0.35);   background: rgba(0,212,170,0.04); }
+  .fb-sol  { border-color: rgba(124,106,255,0.35); background: rgba(124,106,255,0.04); }
+  .fb-head {
+    display: flex; align-items: center; gap: 9px;
+    padding: 13px 20px;
+    border-bottom: 1px solid;
+    font-weight: 700; font-size: 0.88rem;
+  }
+  .fb-err  .fb-head { color: var(--error-col); border-bottom-color: rgba(255,68,102,0.22); }
+  .fb-ok   .fb-head { color: var(--accent2);   border-bottom-color: rgba(0,212,170,0.22); }
+  .fb-sol  .fb-head { color: var(--accent3);   border-bottom-color: rgba(124,106,255,0.22); }
+  .fb-body {
+    padding: 20px;
+    font-family: var(--mono); font-size: 0.86rem;
+    line-height: 1.82; white-space: pre-wrap;
+    color: var(--text);
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 22px; right: 22px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 16px;
+    font-family: var(--mono); font-size: 0.82rem;
+    transform: translateY(60px); opacity: 0;
+    transition: all 0.26s; z-index: 99;
+  }
+  .toast.on { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 600px) {
+    .row3 { grid-template-columns: 1fr; }
+    .editor-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">⚔️</div>
+      <h1>DSA <span>Forge</span></h1>
+    </div>
+    <div class="badge">GEMINI · FLASK</div>
+  </header>
+
+  <!-- Config -->
+  <div class="config">
+    <div class="row3">
+      <div class="field">
+        <label>Your Level</label>
+        <select id="level">
+          <option value="absolute beginner — basic print, variables, hello world">🌱 Absolute Beginner</option>
+          <option value="beginner — arrays, strings, simple loops">🔰 Beginner</option>
+          <option value="intermediate — sorting, recursion, stacks, queues, basic trees">⚡ Intermediate</option>
+          <option value="advanced — graphs, dynamic programming, backtracking">🔥 Advanced</option>
+          <option value="expert — competitive programming, hard LeetCode, advanced algorithms">💀 Expert / CP</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Language</label>
+        <select id="lang">
+          <option>Python</option>
+          <option>C++</option>
+          <option>Java</option>
+          <option>JavaScript</option>
+          <option>C</option>
+          <option>Go</option>
+          <option>Rust</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Topic (optional)</label>
+        <input type="text" id="topic" placeholder="arrays, linked list, DP…">
+      </div>
+    </div>
+    <button class="btn btn-orange" id="genBtn" onclick="generate()">⚡ Generate Problem</button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress" id="progress"><div class="progress-fill"></div></div>
+
+  <!-- Problem card -->
+  <div class="card" id="problemCard">
+    <div class="card-top">
+      <span class="card-label">📋 Problem</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="attempt" id="attemptLabel"></span>
+        <span class="chip chip-g" id="levelChip">Beginner</span>
+      </div>
+    </div>
+    <div class="problem-body" id="problemText"></div>
+  </div>
+
+  <!-- Editor card -->
+  <div class="card" id="editorCard">
+    <div class="editor-top">
+      <div class="dots">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+      </div>
+      <div class="editor-lang" id="editorLabel">Python</div>
+    </div>
+    <textarea id="code" spellcheck="false" placeholder="# Write your solution here…"></textarea>
+    <div class="editor-actions">
+      <button class="btn btn-teal"   id="submitBtn"   onclick="submitCode()">✅ Submit &amp; Analyze</button>
+      <button class="btn btn-purple" id="solutionBtn" onclick="getSolution()">💡 Show Solution</button>
+      <button class="btn btn-ghost"  onclick="clearCode()">🗑 Clear</button>
+      <button class="btn btn-ghost"  onclick="generate()">🔄 New Problem</button>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="feedback" id="feedback">
+    <div class="fb-head" id="fbHead"></div>
+    <div class="fb-body" id="fbBody"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let problem  = '';
+  let attempt  = 0;
+
+  /* ── helpers ── */
+  function loading(on) {
+    document.getElementById('progress').classList.toggle('on', on);
+    ['genBtn','submitBtn','solutionBtn'].forEach(id =>
+      document.getElementById(id).disabled = on);
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    setTimeout(() => t.classList.remove('on'), 3000);
+  }
+
+  function chipClass(level) {
+    if (level.includes('absolute') || level.includes('beginner')) return 'chip chip-g';
+    if (level.includes('intermediate')) return 'chip chip-y';
+    return 'chip chip-r';
+  }
+  function chipLabel(level) {
+    if (level.includes('absolute'))     return '🌱 Absolute Beginner';
+    if (level.includes('beginner'))     return '🔰 Beginner';
+    if (level.includes('intermediate')) return '⚡ Intermediate';
+    if (level.includes('advanced'))     return '🔥 Advanced';
+    return '💀 Expert';
+  }
+
+  const placeholders = {
+    Python:     '# Write your Python solution here\n\ndef solution():\n    pass\n',
+    'C++':      '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n',
+    Java:       'public class Solution {\n    public static void main(String[] args) {\n        \n    }\n}\n',
+    JavaScript: 'function solution() {\n    \n}\n',
+    C:          '#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n',
+    Go:         'package main\nimport "fmt"\n\nfunc main() {\n    \n}\n',
+    Rust:       'fn main() {\n    \n}\n',
+  };
+
+  function hideFeedback() {
+    const f = document.getElementById('feedback');
+    f.className = 'feedback';
+  }
+
+  function showFeedback(type, content) {
+    const cls = { error:'fb-err', success:'fb-ok', solution:'fb-sol' };
+    const hdr = {
+      error:    '🔴 Errors Found — Fix &amp; Resubmit',
+      success:  '🟢 Accepted! Solution is Correct',
+      solution: '💜 Reference Solution',
+    };
+    const f = document.getElementById('feedback');
+    f.className = `feedback show ${cls[type]}`;
+    document.getElementById('fbHead').innerHTML = hdr[type];
+    document.getElementById('fbBody').textContent = content;
+    f.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  /* ── API calls ── */
+  async function generate() {
+    loading(true);
+    hideFeedback();
+    attempt = 0;
+
+    const level = document.getElementById('level').value;
+    const lang  = document.getElementById('lang').value;
+    const topic = document.getElementById('topic').value;
+
+    try {
+      const res  = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ level, lang, topic }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      problem = data.problem;
+
+      document.getElementById('problemText').textContent = problem;
+      const chip = document.getElementById('levelChip');
+      chip.textContent  = chipLabel(level);
+      chip.className    = chipClass(level);
+      document.getElementById('attemptLabel').textContent = '';
+      document.getElementById('editorLabel').textContent  = lang + ' — write your solution';
+      document.getElementById('code').value = '';
+      document.getElementById('code').placeholder = placeholders[lang] || '// Write here\n';
+      document.getElementById('submitBtn').textContent  = '✅ Submit & Analyze';
+      document.getElementById('submitBtn').disabled     = false;
+
+      document.getElementById('problemCard').classList.add('show');
+      document.getElementById('editorCard').classList.add('show');
+      toast('✅ Problem ready!');
+    } catch (e) {
+      toast('❌ ' + e.message);
+    } finally {
+      loading(false);
+    }
+  }
+
+  async function submitCode() {
+    const code = document.getElementById('code').value.trim();
+    if (!code)    { toast('⚠️ Write some code first!');      return; }
+    if (!problem) { toast('⚠️ Generate a problem first!');   return; }
+
+    loading(true);
+    attempt++;
+    document.getElementById('attemptLabel').textContent = `Attempt ${attempt}`;
+
+    const lang = document.getElementById('lang').value;
+
+    try {
+      const res  = await fetch('/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ problem, code, lang, attempt }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      showFeedback(data.correct ? 'success' : 'error', data.feedback);
+
+      if (data.correct) {
+        toast('🎉 Correct!');
+        document.getElementById('submitBtn').textContent = '✅ Solved!';
+        document.getElementById('submitBtn').disabled   = true;
+      } else {
+        toast('❌ Errors found — fix & resubmit');
+        // code stays so user can edit
+      }
+    } catch (e) {
+      toast('❌ ' + e.message);
+    } finally {
+      loading(false);
+    }
+  }
+
+  async function getSolution() {
+    if (!problem) { toast('⚠️ Generate a problem first!'); return; }
+    loading(true);
+    const lang = document.getElementById('lang').value;
+
+    try {
+      const res  = await fetch('/solution', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ problem, lang }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      showFeedback('solution', data.solution);
+      toast('💡 Solution revealed');
+    } catch (e) {
+      toast('❌ ' + e.message);
+    } finally {
+      loading(false);
+    }
+  }
+
+  function clearCode() {
+    document.getElementById('code').value = '';
+    document.getElementById('code').focus();
+  }
+
+  /* Tab = 2 spaces in editor */
+  document.getElementById('code').addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const el = e.target, s = el.selectionStart;
+      el.value = el.value.slice(0, s) + '  ' + el.value.slice(el.selectionEnd);
+      el.selectionStart = el.selectionEnd = s + 2;
+    }
+  });
+</script>
+</body>
+</html>
