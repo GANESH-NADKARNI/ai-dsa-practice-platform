@@ -130,7 +130,7 @@ If needed, the platform generates:
 ## Clone Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/GANESH-NADKARNI/ai-dsa-practice-platform.git
 cd ai-dsa-practice-platform
 ```
 
